@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { CalorieGlass } from "@/components/fx/JuiceGlass";
 
 type CustomFoodRow = Database["public"]["Tables"]["custom_foods"]["Row"];
 
@@ -44,6 +45,8 @@ export function FoodSearchModal({
   date,
   userId,
   demo = false,
+  remaining,
+  budget,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -52,6 +55,9 @@ export function FoodSearchModal({
   userId: string;
   /** Demo users see the photo tab, but the AI analysis is switched off. */
   demo?: boolean;
+  /** Calories left on this day and the day's budget, for the juice preview. */
+  remaining: number;
+  budget: number;
 }) {
   const { t, lang } = useI18n();
   const [query, setQuery] = useState("");
@@ -347,7 +353,7 @@ export function FoodSearchModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl">
+      <DialogContent className="max-h-[100dvh] max-w-xl grid-cols-[minmax(0,1fr)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t("fs.title", { meal: mealName })}</DialogTitle>
           <DialogDescription>{t("fs.description")}</DialogDescription>
@@ -392,6 +398,17 @@ export function FoodSearchModal({
             </div>
 
             {preview && (
+              <div className="panel-juice flex justify-center py-3">
+                <CalorieGlass
+                  remaining={remaining - preview.calories}
+                  budget={budget}
+                  label={t("fs.kcalAfter")}
+                  className="h-40 w-32"
+                />
+              </div>
+            )}
+
+            {preview && (
               <div
                 aria-live="polite"
                 className="grid grid-cols-4 gap-2 rounded-2xl bg-slate-50 p-3 text-center text-sm"
@@ -415,7 +432,7 @@ export function FoodSearchModal({
               </div>
             )}
 
-            <div className="flex justify-between gap-2">
+            <div className="flex flex-wrap justify-between gap-2">
               <Button variant="ghost" onClick={() => setSelected(null)}>
                 {t("fs.backToSearch")}
               </Button>

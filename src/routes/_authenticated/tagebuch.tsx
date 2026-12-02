@@ -14,7 +14,8 @@ import { isDemoUser } from "@/lib/demo-mode";
 import { EditFoodLogDialog } from "@/components/EditFoodLogDialog";
 import { ExercisePanel } from "@/components/ExercisePanel";
 import { ErrorState } from "@/components/ErrorState";
-import { CalorieRing, MacroBar } from "@/components/MacroStats";
+import { MacroBar } from "@/components/MacroStats";
+import { CalorieGlass } from "@/components/fx/JuiceGlass";
 import {
   MEAL_TYPES,
   addDays,
@@ -310,31 +311,31 @@ function DiaryPage() {
         <DiarySkeleton />
       ) : (
         <>
-          {/* Summary card — Calorie ring + macro bars */}
-          <section className="rounded-3xl bg-white p-5 shadow-xl shadow-rose-100/50">
+          {/* Summary card — juice glass + macro bars */}
+          <section className="panel-juice p-5">
             <div className="flex flex-col items-center gap-6 sm:flex-row">
-              <CalorieRing consumed={totals.calories} target={targetCal + exerciseCal} />
+              <CalorieGlass remaining={remaining} budget={targetCal + exerciseCal} />
               <div className="w-full flex-1 space-y-4">
                 <div className="grid grid-cols-2 gap-2 text-center text-sm sm:grid-cols-4">
                   <div>
-                    <p className="text-slate-400">{t("diary.target")}</p>
-                    <p className="font-semibold tabular-nums text-slate-700">{targetCal}</p>
+                    <p className="text-white/60">{t("diary.target")}</p>
+                    <p className="font-semibold tabular-nums text-white">{targetCal}</p>
                   </div>
                   <div>
-                    <p className="text-slate-400">{t("diary.exercise")}</p>
-                    <p className="font-semibold tabular-nums text-slate-700">
+                    <p className="text-white/60">{t("diary.exercise")}</p>
+                    <p className="font-semibold tabular-nums text-white">
                       +{Math.round(exerciseCal)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-slate-400">{t("diary.eaten")}</p>
-                    <p className="font-semibold tabular-nums text-slate-700">
+                    <p className="text-white/60">{t("diary.eaten")}</p>
+                    <p className="font-semibold tabular-nums text-white">
                       {Math.round(totals.calories)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-slate-400">{t("diary.remaining")}</p>
-                    <p className="font-semibold tabular-nums text-slate-700">{remaining}</p>
+                    <p className="text-white/60">{t("diary.remaining")}</p>
+                    <p className="font-semibold tabular-nums text-white">{remaining}</p>
                   </div>
                 </div>
                 <MacroBar
@@ -369,12 +370,9 @@ function DiaryPage() {
               const items = (logs.data ?? []).filter((l) => l.meal_type === meal.key);
               const mealCal = items.reduce((s, i) => s + Number(i.calories), 0);
               return (
-                <section
-                  key={meal.key}
-                  className="rounded-3xl bg-white p-4 shadow-lg shadow-rose-50/80"
-                >
+                <section key={meal.key} className="card-pop p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="font-semibold text-slate-800">{meal.label}</h2>
+                    <h2 className="font-black text-slate-800">{meal.label}</h2>
                     <div className="flex items-center gap-2">
                       {(yesterdayLogs.data ?? []).some((row) => row.meal_type === meal.key) && (
                         <Button
@@ -446,7 +444,7 @@ function DiaryPage() {
                   {/* Subtle "add food" text-button */}
                   <button
                     onClick={() => setModalMeal(meal.key)}
-                    className="mt-2 flex items-center gap-1.5 rounded-xl px-2 py-1.5 text-sm font-medium text-rose-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
+                    className="mt-2 flex items-center gap-1.5 rounded-full border-2 border-plum bg-primary px-3.5 py-1.5 text-sm font-bold text-white transition-transform hover:-translate-y-0.5 active:scale-95"
                   >
                     <Plus className="size-4" />
                     {t("diary.addFood")}
@@ -466,6 +464,8 @@ function DiaryPage() {
           date={date}
           userId={user.id}
           demo={isDemoUser(user)}
+          remaining={remaining}
+          budget={targetCal + exerciseCal}
         />
       )}
 
@@ -477,9 +477,9 @@ function DiaryPage() {
 function DiarySkeleton() {
   return (
     <div className="space-y-4">
-      <section className="rounded-3xl bg-white p-5 shadow-xl shadow-rose-100/50">
+      <section className="card-pop p-5">
         <div className="flex flex-col items-center gap-6 sm:flex-row">
-          <Skeleton className="size-[148px] shrink-0 rounded-full" />
+          <Skeleton className="h-56 w-44 shrink-0 rounded-b-[2.5rem] rounded-t-md" />
           <div className="w-full flex-1 space-y-4">
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               <Skeleton className="h-10 w-full rounded-xl" />
@@ -495,7 +495,7 @@ function DiarySkeleton() {
       </section>
       <Skeleton className="h-28 w-full rounded-3xl" />
       {MEAL_TYPES.map((meal) => (
-        <div key={meal} className="rounded-3xl bg-white p-4 shadow-lg shadow-rose-50/80">
+        <div key={meal} className="card-pop p-4">
           <Skeleton className="h-5 w-32 rounded-lg" />
           <Skeleton className="mt-3 h-14 w-full rounded-xl" />
         </div>

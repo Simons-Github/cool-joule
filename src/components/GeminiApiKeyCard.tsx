@@ -48,7 +48,7 @@ export function GeminiApiKeyCard() {
   const busy = save.isPending || remove.isPending;
 
   return (
-    <div className="mt-4 space-y-4 rounded-3xl bg-white p-5 shadow-lg shadow-rose-50">
+    <div className="mt-4 space-y-4 card-pop p-5">
       <div>
         <h2 className="text-lg font-semibold text-slate-800">{t("gemini.title")}</h2>
         <p className="mt-1 text-sm text-slate-400">

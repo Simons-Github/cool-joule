@@ -77,7 +77,7 @@ export function ExercisePanel({ userId, date }: { userId: string; date: string }
   const total = items.reduce((sum, row) => sum + Number(row.calories), 0);
 
   return (
-    <section className="rounded-3xl bg-white p-4 shadow-lg shadow-rose-50/80">
+    <section className="card-pop p-4">
       <div className="flex items-center justify-between">
         <h2 className="font-semibold text-slate-800">{t("ex.title")}</h2>
         <span className="text-sm text-slate-400 tabular-nums">+{Math.round(total)} kcal</span>

@@ -22,7 +22,7 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className={`flex flex-col items-center gap-3 rounded-3xl bg-white p-8 text-center shadow-xl shadow-rose-100/50 ${className ?? ""}`}
+      className={`flex flex-col items-center gap-3 card-pop p-8 text-center ${className ?? ""}`}
     >
       <div className="flex size-12 items-center justify-center rounded-full bg-rose-50 text-rose-500">
         <AlertTriangle className="size-6" aria-hidden="true" />

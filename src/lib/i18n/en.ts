@@ -36,6 +36,7 @@ export const en = {
     "A lot of demos are starting right now. Please try again in a few minutes.",
   "demo.start.failed": "The demo couldn't be started. Please try again later.",
   "macro.kcalLeft": "kcal left",
+  "macro.kcalOver": "kcal over",
   "macro.protein": "Protein",
   "macro.carbs": "Carbs",
   "macro.fat": "Fat",
@@ -119,6 +120,7 @@ export const en = {
   "fs.barcodeLine": "Barcode: {code}",
   "fs.per100": "per 100 g: {kcal} kcal · {p} g P · {c} g C · {f} g F",
   "fs.backToSearch": "Back to search",
+  "fs.kcalAfter": "kcal left after",
   "fs.addToDiary": "Add to diary",
   "fs.tab.search": "Search",
   "fs.tab.photo": "Photo",
@@ -392,7 +394,6 @@ export const en = {
   "landing.meta.description":
     "{app} is your food diary: count calories, keep an eye on macros and track your weight — free to use.",
   "landing.meta.ogDescription": "Food diary with calorie goal, macro tracking and weight history.",
-  "landing.badge.goals": "Goals",
   "landing.headline1": "Track calories.",
   "landing.headline2": "Keep it simple.",
   "landing.subline": "Keep an eye on your nutrition and macros.",

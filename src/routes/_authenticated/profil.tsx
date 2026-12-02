@@ -37,6 +37,7 @@ import { ShortcutWebhookCard } from "@/components/ShortcutWebhookCard";
 import { StravaConnectCard } from "@/components/StravaConnectCard";
 import { AccountDataCard } from "@/components/AccountDataCard";
 import { isDemoUser } from "@/lib/demo-mode";
+import { MacroGlass } from "@/components/fx/JuiceGlass";
 
 export const Route = createFileRoute("/_authenticated/profil")({
   head: ({ match }) => {
@@ -148,11 +149,11 @@ function ProfilePage() {
 
   return (
     <AppShell>
-      <h1 className="text-2xl font-bold tracking-tight text-slate-800">{t("profile.title")}</h1>
+      <h1 className="text-3xl font-black tracking-tight text-slate-800">{t("profile.title")}</h1>
       <p className="mt-1 text-sm text-slate-400">{demo ? t("profile.demoAccount") : user.email}</p>
 
       {demo ? (
-        <div className="mt-4 rounded-3xl bg-white p-5 shadow-xl shadow-rose-100/50">
+        <div className="mt-4 card-pop p-5">
           <h2 className="font-semibold text-slate-800">{t("profile.integrations")}</h2>
           <p className="mt-1 text-sm text-slate-500">{t("profile.integrationsDemo")}</p>
         </div>
@@ -178,30 +179,34 @@ function ProfilePage() {
         <ProfileSkeleton />
       ) : (
         <>
-          {/* Calorie target summary */}
-          <div className="mt-4 rounded-3xl bg-white p-5 shadow-xl shadow-rose-100/50">
-            <p className="text-sm text-slate-400">{t("profile.currentTarget")}</p>
-            <p className="text-4xl font-bold tabular-nums text-slate-800">
-              {targets.calories} kcal
-            </p>
-            <div className="mt-4 grid grid-cols-3 gap-3 text-center text-sm">
-              <div>
-                <p className="text-slate-400">{t("macro.protein")}</p>
-                <p className="font-semibold text-slate-700">{targets.protein} g</p>
-              </div>
-              <div>
-                <p className="text-slate-400">{t("macro.carbs")}</p>
-                <p className="font-semibold text-slate-700">{targets.carbs} g</p>
-              </div>
-              <div>
-                <p className="text-slate-400">{t("macro.fat")}</p>
-                <p className="font-semibold text-slate-700">{targets.fat} g</p>
-              </div>
+          {/* Calorie target summary: the glass shows the macro split and follows the form */}
+          <div className="panel-juice mt-4 flex items-center gap-4 p-5">
+            <div className="min-w-0 flex-1">
+              <p className="text-sm text-white/65">{t("profile.currentTarget")}</p>
+              <p className="text-4xl font-black tabular-nums tracking-tight">
+                {targets.calories} kcal
+              </p>
+              <dl className="mt-3 space-y-1 text-sm">
+                {(
+                  [
+                    [t("macro.protein"), targets.protein, "bg-protein"],
+                    [t("macro.carbs"), targets.carbs, "bg-carbs"],
+                    [t("macro.fat"), targets.fat, "bg-fat"],
+                  ] as const
+                ).map(([label, grams, swatch]) => (
+                  <div key={label} className="flex items-center gap-2">
+                    <span aria-hidden="true" className={`size-2.5 rounded-full ${swatch}`} />
+                    <dt className="text-white/80">{label}</dt>
+                    <dd className="font-bold tabular-nums">{grams} g</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
+            <MacroGlass protein={targets.protein} carbs={targets.carbs} fat={targets.fat} />
           </div>
 
           {/* Form card */}
-          <div className="mt-4 grid gap-4 rounded-3xl bg-white p-5 shadow-lg shadow-rose-50 sm:grid-cols-2">
+          <div className="mt-4 grid gap-4 card-pop p-5 sm:grid-cols-2">
             <div className="space-y-2">
               <Label>{t("profile.gender")}</Label>
               <Select
@@ -312,7 +317,7 @@ function ProfilePage() {
 function ProfileSkeleton() {
   return (
     <>
-      <div className="mt-4 rounded-3xl bg-white p-5 shadow-xl shadow-rose-100/50">
+      <div className="mt-4 card-pop p-5">
         <Skeleton className="h-4 w-32 rounded" />
         <Skeleton className="mt-2 h-9 w-40 rounded" />
         <div className="mt-4 grid grid-cols-3 gap-3">
@@ -321,7 +326,7 @@ function ProfileSkeleton() {
           <Skeleton className="h-10 w-full rounded-lg" />
         </div>
       </div>
-      <div className="mt-4 grid gap-4 rounded-3xl bg-white p-5 shadow-lg shadow-rose-50 sm:grid-cols-2">
+      <div className="mt-4 grid gap-4 card-pop p-5 sm:grid-cols-2">
         {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} className="space-y-2">
             <Skeleton className="h-4 w-24 rounded" />
