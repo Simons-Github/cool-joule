@@ -34,7 +34,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-rose-100/60 bg-white/90 backdrop-blur shadow-sm shadow-rose-100/40">
+      <header className="sticky top-0 z-40 border-b-2 border-plum bg-cream/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4">
           <Link to="/tagebuch" className="flex items-center gap-2">
             <img
@@ -42,7 +42,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               alt={t("brand.logoAlt")}
               className="h-9 w-9 object-contain drop-shadow-sm"
             />
-            <span className="text-lg font-bold tracking-tight text-slate-800">{APP_NAME}</span>
+            <span className="text-lg font-black uppercase tracking-tight">{APP_NAME}</span>
           </Link>
 
           <nav className="ml-6 hidden items-center gap-1 md:flex">
@@ -51,9 +51,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                 key={item.to}
                 to={item.to}
                 className={cn(
-                  "rounded-full px-4 py-2 text-sm font-medium text-slate-500 transition-all hover:bg-rose-50 hover:text-rose-600",
-                  pathname === item.to &&
-                    "bg-rose-100 text-rose-700 font-semibold shadow-sm shadow-rose-200/60",
+                  "rounded-full px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-secondary",
+                  pathname === item.to && "bg-plum font-bold text-white hover:bg-plum",
                 )}
               >
                 {t(item.labelKey)}
@@ -94,7 +93,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main className="mx-auto max-w-5xl px-4 pb-28 pt-6 md:pb-12">{children}</main>
 
       {/* Mobile bottom nav */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-rose-100/60 bg-white/95 backdrop-blur shadow-[0_-4px_20px_rgba(244,63,94,0.06)] md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 bg-plum pb-[env(safe-area-inset-bottom)] md:hidden">
         <div className="mx-auto flex max-w-md">
           {NAV.map((item) => {
             const active = pathname === item.to;
@@ -104,7 +103,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 to={item.to}
                 className={cn(
                   "flex flex-1 flex-col items-center gap-1 py-3 text-xs font-medium transition-colors",
-                  active ? "text-rose-500" : "text-slate-400",
+                  active ? "font-bold text-[#ff8fab]" : "text-white/60",
                 )}
               >
                 <item.icon className="size-5" />

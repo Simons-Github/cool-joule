@@ -35,6 +35,7 @@ export const de = {
     "Gerade starten sehr viele Demos. Bitte versuche es in ein paar Minuten erneut.",
   "demo.start.failed": "Die Demo konnte nicht gestartet werden. Bitte später erneut versuchen.",
   "macro.kcalLeft": "kcal übrig",
+  "macro.kcalOver": "kcal drüber",
   "macro.protein": "Eiweiß",
   "macro.carbs": "Kohlenhydrate",
   "macro.fat": "Fett",
@@ -119,6 +120,7 @@ export const de = {
   "fs.barcodeLine": "Barcode: {code}",
   "fs.per100": "pro 100 g: {kcal} kcal · {p} g E · {c} g KH · {f} g F",
   "fs.backToSearch": "Zurück zur Suche",
+  "fs.kcalAfter": "kcal bleiben danach",
   "fs.addToDiary": "Zum Tagebuch hinzufügen",
   "fs.tab.search": "Suche",
   "fs.tab.photo": "Foto",
@@ -393,7 +395,6 @@ export const de = {
     "{app} ist dein Ernährungstagebuch: Kalorien zählen, Makros im Blick behalten und Gewicht verfolgen — kostenlos und auf Deutsch.",
   "landing.meta.ogDescription":
     "Ernährungstagebuch mit Kalorienziel, Makro-Tracking und Gewichtsverlauf.",
-  "landing.badge.goals": "Ziele",
   "landing.headline1": "Kalorien tracken.",
   "landing.headline2": "Ganz einfach.",
   "landing.subline": "Behalte deine Ernährung und Makros im Blick.",

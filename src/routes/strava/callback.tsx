@@ -83,7 +83,7 @@ function StravaCallbackPage() {
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-rose-50 px-4">
-      <div className="max-w-sm rounded-3xl bg-white p-6 text-center shadow-lg shadow-rose-100">
+      <div className="max-w-sm card-pop p-6 text-center">
         <p className="font-semibold text-slate-800">{t("strava.cb.title")}</p>
         <p className="mt-2 text-sm text-slate-400">{t("strava.cb.wait")}</p>
         <Link to="/profil" className="mt-4 inline-block text-sm font-medium text-rose-600">

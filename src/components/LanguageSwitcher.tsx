@@ -39,7 +39,7 @@ export function LanguageSwitcher({ variant = "compact" }: { variant?: "card" | "
   if (variant === "compact") return group;
 
   return (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-white p-5 shadow-lg shadow-rose-50">
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 card-pop p-5">
       <div>
         <h2 className="text-lg font-semibold text-slate-800">{t("lang.cardTitle")}</h2>
         <p className="mt-1 text-sm text-slate-400">{t("lang.cardHint")}</p>

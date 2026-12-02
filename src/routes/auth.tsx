@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { APP_NAME } from "@/lib/app-config";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { FruitRain, type FruitRainHandle } from "@/components/fx/FruitRain";
 import { translate } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/react";
 import { getDemoStartErrorMessage } from "@/lib/demo-mode";
@@ -48,6 +49,7 @@ function AuthPage() {
   const recoveringRef = useRef(false);
   // While the demo account is being seeded, the auth listener must not jump to /tagebuch yet.
   const seedingDemoRef = useRef(false);
+  const rainRef = useRef<FruitRainHandle>(null);
 
   useEffect(() => {
     const {
@@ -149,6 +151,7 @@ function AuthPage() {
   }
 
   async function startDemo() {
+    rainRef.current?.drop(14);
     setLoading(true);
     seedingDemoRef.current = true;
     try {
@@ -185,25 +188,38 @@ function AuthPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-gradient-to-br from-orange-50 to-rose-50 px-4">
-      <div className="absolute right-4 top-4">
-        <LanguageSwitcher />
-      </div>
-      <div className="w-full max-w-sm">
+    <div className="flex min-h-screen flex-col items-center bg-plum">
+      {/* Fruit rain lands on the edge of the plum area that holds the form */}
+      <div className="relative h-64 w-full shrink-0 border-b-2 border-plum bg-cream sm:h-72">
+        <p
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-14 select-none text-center text-6xl font-black uppercase leading-[0.88] tracking-tighter sm:text-7xl"
+        >
+          {APP_NAME.split(" ").map((word) => (
+            <span key={word} className="block">
+              {word}
+            </span>
+          ))}
+        </p>
+        <FruitRain ref={rainRef} initial={14} className="absolute inset-0" />
         {/* Mascot — links zur Startseite */}
         <Link
           to="/"
-          className="mb-6 flex flex-col items-center gap-2 transition-opacity duration-200 hover:opacity-80"
+          className="absolute left-3 top-2 transition-transform hover:scale-105"
+          aria-label={APP_NAME}
         >
           <img
             src="/mascot.png"
             alt={t("brand.mascotAlt")}
-            className="mx-auto mb-1 h-28 w-28 object-contain drop-shadow-lg"
+            className="h-14 w-14 object-contain drop-shadow-lg"
           />
-          <span className="text-xl font-bold tracking-tight text-slate-800">{APP_NAME}</span>
         </Link>
-
-        <div className="rounded-3xl bg-white p-6 shadow-2xl shadow-rose-100/60">
+        <div className="absolute right-4 top-4">
+          <LanguageSwitcher />
+        </div>
+      </div>
+      <div className="w-full max-w-sm px-4 py-6">
+        <div className="card-pop p-6">
           {recovery ? (
             <form onSubmit={updatePassword} className="space-y-3">
               <h2 className="text-lg font-semibold text-slate-800">{t("auth.newPassword")}</h2>
@@ -220,13 +236,13 @@ function AuthPage() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   aria-describedby="new-password-hint"
-                  className="border-0 bg-slate-50 focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-0 rounded-xl"
+                  className="border-2 bg-white focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-0 rounded-xl"
                 />
                 <p id="new-password-hint" className="text-xs text-slate-400">
                   {passwordRequirementsHint(lang)}
                 </p>
               </div>
-              <Button type="submit" className="w-full rounded-xl" disabled={loading}>
+              <Button type="submit" className="w-full rounded-full font-bold" disabled={loading}>
                 {t("auth.savePassword")}
               </Button>
             </form>
@@ -244,10 +260,10 @@ function AuthPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="border-0 bg-slate-50 focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-0 rounded-xl"
+                  className="border-2 bg-white focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-0 rounded-xl"
                 />
               </div>
-              <Button type="submit" className="w-full rounded-xl" disabled={loading}>
+              <Button type="submit" className="w-full rounded-full font-bold" disabled={loading}>
                 {t("auth.sendLink")}
               </Button>
               <button
@@ -289,7 +305,7 @@ function AuthPage() {
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        className="border-0 bg-slate-50 focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-0 rounded-xl"
+                        className="border-2 bg-white focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-0 rounded-xl"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -302,10 +318,14 @@ function AuthPage() {
                         required
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        className="border-0 bg-slate-50 focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-0 rounded-xl"
+                        className="border-2 bg-white focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-0 rounded-xl"
                       />
                     </div>
-                    <Button type="submit" className="w-full rounded-xl" disabled={loading}>
+                    <Button
+                      type="submit"
+                      className="w-full rounded-full font-bold"
+                      disabled={loading}
+                    >
                       {t("auth.signIn")}
                     </Button>
                     <button
@@ -330,7 +350,7 @@ function AuthPage() {
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        className="border-0 bg-slate-50 focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-0 rounded-xl"
+                        className="border-2 bg-white focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-0 rounded-xl"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -345,13 +365,17 @@ function AuthPage() {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         aria-describedby="p2-hint"
-                        className="border-0 bg-slate-50 focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-0 rounded-xl"
+                        className="border-2 bg-white focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-0 rounded-xl"
                       />
                       <p id="p2-hint" className="text-xs text-slate-400">
                         {passwordRequirementsHint(lang)}
                       </p>
                     </div>
-                    <Button type="submit" className="w-full rounded-xl" disabled={loading}>
+                    <Button
+                      type="submit"
+                      className="w-full rounded-full font-bold"
+                      disabled={loading}
+                    >
                       {t("auth.createAccount")}
                     </Button>
                   </form>
@@ -389,15 +413,15 @@ function AuthPage() {
                 {t("auth.google")}
               </button>
 
-              <div className="mt-5 rounded-2xl bg-orange-50 p-4 text-center">
+              <div className="mt-5 rounded-2xl bg-lime p-4 text-center">
                 <p className="text-sm font-medium text-slate-700">{t("auth.demoTitle")}</p>
-                <p className="mt-1 text-xs text-slate-500">{t("auth.demoText")}</p>
+                <p className="mt-1 text-xs text-slate-700">{t("auth.demoText")}</p>
                 <Button
                   type="button"
                   variant="outline"
                   onClick={startDemo}
                   disabled={loading}
-                  className="mt-3 w-full rounded-xl border-orange-200 bg-white text-orange-700 hover:bg-orange-100 hover:text-orange-800"
+                  className="mt-3 w-full rounded-full border-2 border-plum bg-white font-bold text-plum hover:bg-cream"
                 >
                   {t("auth.demoButton")}
                 </Button>

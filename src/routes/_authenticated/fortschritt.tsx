@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
   Line,
   LineChart,
@@ -250,10 +252,10 @@ function ProgressPage() {
 
   return (
     <AppShell>
-      <h1 className="text-2xl font-bold tracking-tight text-slate-800">{t("progress.title")}</h1>
+      <h1 className="text-3xl font-black tracking-tight text-slate-800">{t("progress.title")}</h1>
 
       {/* Weight input card */}
-      <div className="mt-4 rounded-3xl bg-white p-5 shadow-xl shadow-rose-100/50">
+      <div className="mt-4 card-pop p-5">
         <Label htmlFor="wl" className="text-slate-700">
           {t("progress.logWeight")}
         </Label>
@@ -314,8 +316,8 @@ function ProgressPage() {
         <>
           {/* Stats cards */}
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {cards.map((c) => (
-              <div key={c.label} className="rounded-3xl bg-white p-4 shadow-md shadow-rose-50">
+            {cards.map((c, index) => (
+              <div key={c.label} className={cn("card-pop p-4", index === 1 && "bg-lime")}>
                 <p className="text-xs text-slate-400">{c.label}</p>
                 <p className="mt-1 text-xl font-semibold tabular-nums text-slate-800">{c.value}</p>
               </div>
@@ -323,9 +325,9 @@ function ProgressPage() {
           </div>
 
           {/* Chart card */}
-          <div className="mt-4 rounded-3xl bg-white p-5 shadow-lg shadow-rose-50">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="font-semibold text-slate-800">{t("progress.weightChart")}</h2>
+          <div className="panel-juice mt-4 p-5">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-black">{t("progress.weightChart")}</h2>
               <div className="flex gap-1">
                 {RANGES.map((r) => (
                   <Button
@@ -335,7 +337,7 @@ function ProgressPage() {
                     className={
                       range === r
                         ? "rounded-xl"
-                        : "rounded-xl text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+                        : "rounded-xl text-white/70 hover:bg-white/10 hover:text-white"
                     }
                     onClick={() => setRange(r)}
                   >
@@ -346,23 +348,29 @@ function ProgressPage() {
             </div>
 
             {chartData.length === 0 ? (
-              <p className="py-12 text-center text-sm text-slate-400">
+              <p className="py-12 text-center text-sm text-white/65">
                 {t("progress.noWeightEntries")}
               </p>
             ) : (
               <div className="h-72">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.94 0.01 50)" />
+                  <AreaChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
+                    <defs>
+                      <linearGradient id="juiceFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#ff3b6b" stopOpacity={0.95} />
+                        <stop offset="100%" stopColor="#8e0c3a" stopOpacity={0.3} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,.12)" />
                     <XAxis
                       dataKey="date"
-                      tick={{ fontSize: 12, fill: "oklch(0.55 0.022 255)" }}
-                      stroke="oklch(0.91 0.012 50)"
+                      tick={{ fontSize: 12, fill: "rgba(255,255,255,.7)" }}
+                      stroke="rgba(255,255,255,.25)"
                     />
                     <YAxis
                       domain={["dataMin - 1", "dataMax + 1"]}
-                      tick={{ fontSize: 12, fill: "oklch(0.55 0.022 255)" }}
-                      stroke="oklch(0.91 0.012 50)"
+                      tick={{ fontSize: 12, fill: "rgba(255,255,255,.7)" }}
+                      stroke="rgba(255,255,255,.25)"
                     />
                     <Tooltip
                       contentStyle={{
@@ -372,17 +380,27 @@ function ProgressPage() {
                         boxShadow: "0 10px 40px rgba(244,63,94,0.12)",
                         color: "oklch(0.28 0.022 255)",
                       }}
+                      itemStyle={{ color: "#3b1226" }}
                       formatter={(v) => [`${v} kg`, t("progress.weight")]}
                     />
-                    <Line
+                    <Area
                       type="monotone"
                       dataKey="kg"
-                      stroke="var(--primary)"
-                      strokeWidth={2.5}
-                      dot={{ r: 3, fill: "var(--primary)" }}
-                      activeDot={{ r: 5 }}
+                      stroke="#ffc2d1"
+                      strokeWidth={3}
+                      fill="url(#juiceFill)"
+                      dot={({ cx, cy, index }) => (
+                        <circle
+                          key={index}
+                          cx={cx}
+                          cy={cy}
+                          r={index === chartData.length - 1 ? 6 : 3}
+                          fill={index === chartData.length - 1 ? "#c8f560" : "#ffffff"}
+                        />
+                      )}
+                      activeDot={{ r: 6 }}
                     />
-                  </LineChart>
+                  </AreaChart>
                 </ResponsiveContainer>
               </div>
             )}
@@ -390,14 +408,14 @@ function ProgressPage() {
 
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {nutritionCards.map((c) => (
-              <div key={c.label} className="rounded-3xl bg-white p-4 shadow-md shadow-rose-50">
+              <div key={c.label} className="card-pop p-4">
                 <p className="text-xs text-slate-400">{c.label}</p>
                 <p className="mt-1 text-xl font-semibold tabular-nums text-slate-800">{c.value}</p>
               </div>
             ))}
           </div>
 
-          <div className="mt-4 rounded-3xl bg-white p-5 shadow-lg shadow-rose-50">
+          <div className="mt-4 card-pop p-5">
             <h2 className="mb-1 font-semibold text-slate-800">{t("progress.calorieChart")}</h2>
             <p className="mb-4 text-xs text-slate-400">
               {t("progress.calorieChartHint", { range })}
@@ -413,7 +431,7 @@ function ProgressPage() {
                     data={nutritionChart}
                     margin={{ top: 8, right: 8, bottom: 0, left: -18 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.94 0.01 50)" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#f3e0da" />
                     <XAxis
                       dataKey="date"
                       tick={{ fontSize: 12, fill: "oklch(0.55 0.022 255)" }}
@@ -462,13 +480,13 @@ function ProgressSkeleton() {
     <>
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="rounded-3xl bg-white p-4 shadow-md shadow-rose-50">
+          <div key={i} className="card-pop p-4">
             <Skeleton className="h-3 w-16 rounded" />
             <Skeleton className="mt-2 h-6 w-20 rounded" />
           </div>
         ))}
       </div>
-      <div className="mt-4 rounded-3xl bg-white p-5 shadow-lg shadow-rose-50">
+      <div className="mt-4 card-pop p-5">
         <div className="mb-4 flex items-center justify-between">
           <Skeleton className="h-5 w-32 rounded-lg" />
           <Skeleton className="h-8 w-40 rounded-xl" />
