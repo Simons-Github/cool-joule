@@ -34,6 +34,7 @@ import {
 } from "@/lib/nutrition";
 import { aggregateDailyNutrition, nutritionInsights } from "@/lib/food-log";
 import { APP_NAME } from "@/lib/app-config";
+import { ChartBubbles } from "@/components/fx/ChartBubbles";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -360,6 +361,7 @@ function ProgressPage() {
                         <stop offset="0%" stopColor="#ff3b6b" stopOpacity={0.95} />
                         <stop offset="100%" stopColor="#8e0c3a" stopOpacity={0.3} />
                       </linearGradient>
+                      <ChartBubbles id="juiceBubbles" />
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,.12)" />
                     <XAxis
@@ -399,6 +401,16 @@ function ProgressPage() {
                         />
                       )}
                       activeDot={{ r: 6 }}
+                    />
+                    {/* Same shape again, filled only with rising bubbles */}
+                    <Area
+                      type="monotone"
+                      dataKey="kg"
+                      stroke="none"
+                      fill="url(#juiceBubbles)"
+                      fillOpacity={1}
+                      activeDot={false}
+                      tooltipType="none"
                     />
                   </AreaChart>
                 </ResponsiveContainer>
