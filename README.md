@@ -17,7 +17,7 @@ A food diary for calories, macros and body weight. You can add food by search, b
 - Workouts from Strava or an iOS Shortcut, counted against the daily budget
 - Data export, account deletion, installable as a PWA
 - Interface in German or English, switchable on the landing page, login screen and profile
-- Playful canvas animations: fruit rain on the landing and login pages, a juice glass for the remaining calories. They come to rest on their own and respect reduced motion
+- Playful canvas animations: fruit rain on the landing and login pages, a juice glass for the remaining calories. The canvas animations come to rest on their own, the bubbles in the weight chart keep rising, and all of them respect reduced motion
 
 <img src="docs/screenshots/landing.png" alt="Landing page with fruit piling up around the watermelon mascot" width="100%">
 
