@@ -7,7 +7,7 @@ import {
   toLimitedFoodPhotoQuota,
   type FoodPhotoQuota,
 } from "@/lib/food-photo-quota";
-import { isFoodPhotoAppKeyAllowed } from "@/lib/food-photo-allowlist";
+import { resolveSharedFoodPhotoKey } from "@/lib/food-photo-allowlist";
 import { logServerError, type AuthenticatedUser } from "@/lib/server-auth";
 
 const UNAUTHENTICATED_MESSAGE = "Bitte anmelden, um Fotos zu analysieren.";
@@ -56,7 +56,7 @@ export async function getFoodPhotoQuotaForUser(): Promise<FoodPhotoQuota> {
 
   if (keyRow) return { limited: false };
 
-  if (!isFoodPhotoAppKeyAllowed(user)) return ownKeyRequiredQuota();
+  if (!resolveSharedFoodPhotoKey(user)) return ownKeyRequiredQuota();
 
   const { data: usage, error: usageError } = await admin
     .from("food_photo_server_usage")
@@ -114,4 +114,15 @@ export async function claimServerKeyPhotoQuota(userId: string): Promise<void> {
     "RATE_LIMITED",
     getServerKeyQuotaExceededMessage(serverKeyQuotaResetsAt(windowStartedAt)),
   );
+}
+
+/** Best effort: a failed refund must not hide the original analysis error. */
+export async function releaseServerKeyPhotoQuota(userId: string): Promise<void> {
+  try {
+    const admin = await getAdmin();
+    const { error } = await admin.rpc("release_food_photo_server_usage", { p_user_id: userId });
+    if (error) logServerError(error);
+  } catch (error) {
+    logServerError(error);
+  }
 }

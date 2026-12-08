@@ -16,12 +16,13 @@ Copy `.env.example` to `.env`. Variables without the `VITE_` prefix are server-o
 | `VITE_SUPABASE_URL`              | yes                             | Supabase project URL                                                                                      |
 | `VITE_SUPABASE_PUBLISHABLE_KEY`  | yes                             | Supabase publishable key (browser)                                                                        |
 | `SUPABASE_SECRET_KEY`            | for secrets, photo AI, delete   | Server-side Supabase access (Settings > API)                                                              |
-| `USER_SECRETS_ENCRYPTION_KEY`    | for secrets                     | 32-byte key, Base64 (`openssl rand -base64 32`). Encrypts Gemini keys, Strava tokens and shortcut tokens  |
+| `USER_SECRETS_ENCRYPTION_KEY`    | for secrets                     | 32-byte key, Base64 (`openssl rand -base64 32`). Encrypts AI keys,     Strava tokens and shortcut tokens  |
 | `STRAVA_CLIENT_ID`               | for Strava                      | Strava API application                                                                                    |
 | `STRAVA_CLIENT_SECRET`           | for Strava                      | Strava API application                                                                                    |
 | `STRAVA_REDIRECT_URI`            | optional                        | OAuth redirect. Falls back to `http://localhost:5173/strava/callback` or the Vercel production URL       |
 | `STRAVA_WEBHOOK_VERIFY_TOKEN`    | for Strava webhook              | Same string as used when creating the push subscription                                                   |
 | `STRAVA_WEBHOOK_SUBSCRIPTION_ID` | for Strava webhook              | Required for event POSTs. Without it (or on mismatch) the app answers 403                                 |
+| `GROQ_API_KEY`                   | optional                        | App-level Groq key for photo analysis, shared by all signed-in users                                      |
 | `GEMINI_API_KEY`                 | optional                        | App-level Gemini key for photo analysis                                                                   |
 | `AI_GATEWAY_API_KEY`             | optional                        | Vercel AI Gateway key, as an alternative app-level key                                                    |
 | `FOOD_PHOTO_USE_AI_GATEWAY`      | optional                        | Set to `true` only when the OIDC gateway is intended. `VERCEL` alone does not count as gateway auth      |
@@ -30,7 +31,7 @@ Copy `.env.example` to `.env`. Variables without the `VITE_` prefix are server-o
 
 Keep `USER_SECRETS_ENCRYPTION_KEY` identical across Preview and Production. Otherwise stored tokens can no longer be decrypted.
 
-A Gemini key saved in the profile takes precedence over the app-level key. Users on the allowlist who have no key of their own get 5 analyses per 24 hours. Empty allowlists mean nobody gets the app-level key.
+A Gemini or Groq key saved in the profile takes precedence over the app-level key. With `GROQ_API_KEY` set, every signed-in user without an own key gets 5 analyses per 24 hours. Without it, only allowlisted users get the Gemini or Gateway app key, with the same limit.
 
 ## Scripts
 
@@ -69,7 +70,7 @@ A Gemini key saved in the profile takes precedence over the app-level key. Users
 | `custom_foods`            | User-defined foods                                                               |
 | `shortcut_tokens`         | Hashed iOS Shortcut webhook tokens (service role only)                           |
 | `strava_connections`      | Encrypted Strava OAuth tokens (service role only)                                |
-| `user_gemini_keys`        | Encrypted user Gemini keys (service role only)                                   |
+| `user_gemini_keys`        | Encrypted user Gemini or Groq keys (service role only)                                   |
 | `food_photo_server_usage` | 5 per 24 h quota for the app-level key (service role only)                       |
 | `server_rate_limits`      | Rate limits for server functions (service role only)                             |
 

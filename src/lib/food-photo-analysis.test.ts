@@ -14,6 +14,7 @@ import {
   scaleMacros,
   toPhotoDrafts,
   validateImagePayload,
+  classifyProviderError,
 } from "./food-photo-analysis";
 
 describe("estimateBase64Bytes", () => {
@@ -312,5 +313,25 @@ describe("nutritionSourceLabel", () => {
     expect(nutritionSourceLabel("custom")).toBe("Eigene");
     expect(nutritionSourceLabel("generic")).toBe("Tabelle");
     expect(nutritionSourceLabel("model")).toBe("geschätzt");
+  });
+});
+
+describe("classifyProviderError", () => {
+  const apiError = (statusCode: number, message = "", retryAfter?: string) =>
+    Object.assign(new Error(message), {
+      statusCode,
+      responseHeaders: retryAfter ? { "retry-after": retryAfter } : {},
+    });
+
+  it("separates a short rate limit from a used-up daily budget", () => {
+    expect(classifyProviderError(apiError(429, "tokens per minute (TPM)", "20"))).toBe("busy");
+    expect(classifyProviderError(apiError(429, "tokens per day (TPD)"))).toBe("exhausted");
+    expect(classifyProviderError(apiError(429, "", "3600"))).toBe("exhausted");
+  });
+
+  it("detects rejected keys and ignores other errors", () => {
+    expect(classifyProviderError(apiError(401))).toBe("invalid_key");
+    expect(classifyProviderError(apiError(500))).toBeNull();
+    expect(classifyProviderError(new Error("boom"))).toBeNull();
   });
 });

@@ -73,11 +73,18 @@ export function formatQuotaReset(iso: string, lang: Lang = "de"): string {
 
 export function getServerKeyQuotaExceededMessage(resetsAt: Date | string): string {
   const iso = typeof resetsAt === "string" ? resetsAt : resetsAt.toISOString();
-  return `Ohne eigenen API-Key sind nur ${SERVER_KEY_PHOTO_LIMIT} Fotoanalysen pro 24 Stunden möglich. Nächste Analyse ab ${formatQuotaReset(iso)}. Hinterlege im Profil einen eigenen Gemini-Key für unbegrenzte Analysen.`;
+  return `Ohne eigenen API-Key sind nur ${SERVER_KEY_PHOTO_LIMIT} Fotoanalysen pro 24 Stunden möglich. Nächste Analyse ab ${formatQuotaReset(iso)}. Für weitere Analysen hinterlege im Profil einen eigenen Gemini- oder Groq-Key.`;
 }
 
 export const OWN_KEY_REQUIRED_MESSAGE =
-  "Die Fotoanalyse ohne eigenen API-Key ist nur für freigeschaltete Accounts verfügbar. Hinterlege im Profil einen eigenen Gemini-Key.";
+  "Die Fotoanalyse über den App-Key ist derzeit nicht verfügbar. Hinterlege im Profil einen eigenen Gemini- oder Groq-Key.";
+export const APP_KEY_EXHAUSTED_MESSAGE =
+  "Das kostenlose Kontingent der App ist gerade aufgebraucht. Hinterlege im Profil einen eigenen Gemini- oder Groq-Key.";
+export const APP_KEY_BUSY_MESSAGE =
+  "Gerade laufen zu viele Analysen. Bitte in einer Minute erneut versuchen.";
+export const OWN_KEY_REJECTED_MESSAGE = "Dein API-Key wurde abgelehnt. Bitte prüfe ihn im Profil.";
+export const OWN_KEY_LIMIT_MESSAGE =
+  "Das Limit deines API-Keys ist erreicht. Bitte später erneut versuchen.";
 
 export function isFoodPhotoQuotaBlocked(quota: FoodPhotoQuota | undefined): boolean {
   return Boolean(quota?.limited && quota.remaining <= 0);

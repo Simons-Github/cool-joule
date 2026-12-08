@@ -6,7 +6,8 @@ The app is hosted on Vercel at [joule.berger-labs.com](https://joule.berger-labs
 
 - [ ] `VITE_SUPABASE_*` values match the Supabase project
 - [ ] `SUPABASE_SECRET_KEY` and `USER_SECRETS_ENCRYPTION_KEY` set in Vercel for Production and Preview (needed for Gemini, Strava and Shortcut tokens)
-- [ ] `GEMINI_API_KEY` and/or `AI_GATEWAY_API_KEY` (or `FOOD_PHOTO_USE_AI_GATEWAY=true` if the OIDC gateway is intended)
+- [ ] Migration `20261208120000_groq_keys_and_quota_release.sql` applied before the code is deployed
+- [ ] `GROQ_API_KEY` (shared by all signed-in users), or `GEMINI_API_KEY` and/or `AI_GATEWAY_API_KEY` (or `FOOD_PHOTO_USE_AI_GATEWAY=true` if the OIDC gateway is intended)
 - [ ] `FOOD_PHOTO_APP_KEY_USER_IDS` / `FOOD_PHOTO_APP_KEY_EMAILS` set to the allowlisted accounts
 - [ ] `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, `STRAVA_REDIRECT_URI` (production callback)
 - [ ] `STRAVA_WEBHOOK_VERIFY_TOKEN` and `STRAVA_WEBHOOK_SUBSCRIPTION_ID` (the latter is required, otherwise event POSTs get 403)

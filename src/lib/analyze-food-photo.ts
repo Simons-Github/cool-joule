@@ -2,11 +2,14 @@ import { createServerFn } from "@tanstack/react-start";
 import {
   FOOD_PHOTO_ATTEMPT_TIMEOUT_MS,
   FOOD_PHOTO_GOOGLE_MODEL,
+  FOOD_PHOTO_GROQ_MODEL,
+  FOOD_PHOTO_JSON_INSTRUCTION,
   FOOD_PHOTO_MAX_ATTEMPTS,
   FOOD_PHOTO_MODEL,
   FOOD_PHOTO_PROMPT,
   FOOD_PHOTO_TIMEOUT_MESSAGE,
   FoodPhotoError,
+  classifyProviderError,
   foodPhotoAnalysisSchema,
   isFoodPhotoTimeoutError,
   mapAnalyzedItems,
@@ -14,7 +17,15 @@ import {
   type AnalyzedFoodItem,
   type FoodPhotoAnalysisOutput,
 } from "@/lib/food-photo-analysis";
-import { OWN_KEY_REQUIRED_MESSAGE, type FoodPhotoQuota } from "@/lib/food-photo-quota";
+import {
+  APP_KEY_BUSY_MESSAGE,
+  APP_KEY_EXHAUSTED_MESSAGE,
+  OWN_KEY_LIMIT_MESSAGE,
+  OWN_KEY_REJECTED_MESSAGE,
+  OWN_KEY_REQUIRED_MESSAGE,
+  type FoodPhotoQuota,
+} from "@/lib/food-photo-quota";
+import type { SharedFoodPhotoKey } from "@/lib/food-photo-allowlist";
 import { DemoModeError } from "@/lib/demo-mode";
 import type { AuthenticatedUser } from "@/lib/server-auth";
 
@@ -45,13 +56,27 @@ async function requirePhotoUser(): Promise<AuthenticatedUser> {
   }
 }
 
-async function resolveFoodPhotoModel(
-  user: AuthenticatedUser,
-): Promise<{ model: unknown; usesAppKey: boolean }> {
-  const { loadDecryptedUserGeminiApiKey } = await import("@/lib/user-gemini-key.server");
-  let userKey: string | null = null;
+type ResolvedModel = { model: unknown; isGroq: boolean; usesAppKey: boolean };
+
+async function createModel(
+  key: SharedFoodPhotoKey,
+): Promise<Pick<ResolvedModel, "model" | "isGroq">> {
+  if (key.provider === "groq") {
+    const { createGroq } = await import("@ai-sdk/groq");
+    return { model: createGroq({ apiKey: key.apiKey })(FOOD_PHOTO_GROQ_MODEL), isGroq: true };
+  }
+  if (key.provider === "gemini") {
+    const { createGoogle } = await import("@ai-sdk/google");
+    return { model: createGoogle({ apiKey: key.apiKey })(FOOD_PHOTO_GOOGLE_MODEL), isGroq: false };
+  }
+  return { model: FOOD_PHOTO_MODEL, isGroq: false };
+}
+
+async function resolveFoodPhotoModel(user: AuthenticatedUser): Promise<ResolvedModel> {
+  const { loadDecryptedUserAiApiKey } = await import("@/lib/user-ai-key.server");
+  let userKey: Awaited<ReturnType<typeof loadDecryptedUserAiApiKey>> = null;
   try {
-    userKey = await loadDecryptedUserGeminiApiKey(user.id);
+    userKey = await loadDecryptedUserAiApiKey(user.id);
   } catch (error) {
     const { logServerError } = await import("@/lib/server-auth");
     logServerError(error);
@@ -63,41 +88,32 @@ async function resolveFoodPhotoModel(
     );
   }
 
-  if (userKey) {
-    const { createGoogle } = await import("@ai-sdk/google");
-    return {
-      model: createGoogle({ apiKey: userKey })(FOOD_PHOTO_GOOGLE_MODEL),
-      usesAppKey: false,
-    };
-  }
+  if (userKey) return { ...(await createModel(userKey)), usesAppKey: false };
 
-  const { isFoodPhotoAppKeyAllowed, hasFoodPhotoGatewayAuth } =
-    await import("@/lib/food-photo-allowlist");
-  if (!isFoodPhotoAppKeyAllowed(user)) {
-    throw new FoodPhotoError("REQUIRES_OWN_KEY", OWN_KEY_REQUIRED_MESSAGE);
-  }
+  const { resolveSharedFoodPhotoKey } = await import("@/lib/food-photo-allowlist");
+  const sharedKey = resolveSharedFoodPhotoKey(user);
+  if (!sharedKey) throw new FoodPhotoError("REQUIRES_OWN_KEY", OWN_KEY_REQUIRED_MESSAGE);
+  return { ...(await createModel(sharedKey)), usesAppKey: true };
+}
 
-  const geminiKey = process.env["GEMINI_API_KEY"] ?? process.env["GOOGLE_GENERATIVE_AI_API_KEY"];
-  if (!geminiKey && !hasFoodPhotoGatewayAuth()) {
-    throw new FoodPhotoError(
-      "ANALYSIS_FAILED",
-      "Kein API-Key gefunden. Bitte GEMINI_API_KEY in .env setzen oder einen eigenen Key im Profil hinterlegen.",
-    );
+function toProviderFailureError(error: unknown, usesAppKey: boolean): FoodPhotoError | null {
+  const failure = classifyProviderError(error);
+  if (!failure) return null;
+  if (!usesAppKey) {
+    return failure === "invalid_key"
+      ? new FoodPhotoError("REQUIRES_OWN_KEY", OWN_KEY_REJECTED_MESSAGE)
+      : new FoodPhotoError("RATE_LIMITED", OWN_KEY_LIMIT_MESSAGE);
   }
-
-  if (geminiKey) {
-    const { createGoogle } = await import("@ai-sdk/google");
-    return {
-      model: createGoogle({ apiKey: geminiKey })(FOOD_PHOTO_GOOGLE_MODEL),
-      usesAppKey: true,
-    };
-  }
-
-  return { model: FOOD_PHOTO_MODEL, usesAppKey: true };
+  // A rejected app key is a server problem and gets the generic message.
+  if (failure === "invalid_key") return null;
+  return failure === "exhausted"
+    ? new FoodPhotoError("REQUIRES_OWN_KEY", APP_KEY_EXHAUSTED_MESSAGE)
+    : new FoodPhotoError("RATE_LIMITED", APP_KEY_BUSY_MESSAGE);
 }
 
 async function generateFoodPhotoOutput(
   model: Parameters<typeof import("ai").generateText>[0]["model"],
+  isGroq: boolean,
   image: Uint8Array,
   mimeType: string,
 ): Promise<FoodPhotoAnalysisOutput> {
@@ -116,6 +132,11 @@ async function generateFoodPhotoOutput(
             thinkingLevel: "minimal",
           },
         },
+        groq: {
+          reasoningEffort: "none",
+          reasoningFormat: "hidden",
+          structuredOutputs: false,
+        },
       },
       messages: [
         {
@@ -126,7 +147,12 @@ async function generateFoodPhotoOutput(
               image,
               mediaType: mimeType,
             },
-            { type: "text", text: FOOD_PHOTO_PROMPT },
+            {
+              type: "text",
+              text: isGroq
+                ? `${FOOD_PHOTO_PROMPT}\n\n${FOOD_PHOTO_JSON_INSTRUCTION}`
+                : FOOD_PHOTO_PROMPT,
+            },
           ],
         },
       ],
@@ -170,29 +196,34 @@ export const analyzeFoodPhoto = createServerFn({ method: "POST" })
     const { enforceRateLimit, toFoodPhotoRateLimitError } = await import("@/lib/rate-limit.server");
     const user = await requirePhotoUser();
 
+    let usesAppKey = false;
     try {
       await enforceRateLimit(user.id, "food_photo_analyze");
       const resolved = await resolveFoodPhotoModel(user);
-      const [{ loadNutritionCatalog }, { resolvePhotoItemsNutrition }] = await Promise.all([
+      usesAppKey = resolved.usesAppKey;
+      const [{ loadNutritionCatalog }, { resolvePhotoItemsNutrition }, quota] = await Promise.all([
         import("@/lib/food-photo-nutrition.server"),
         import("@/lib/food-photo-nutrition"),
+        import("@/lib/food-photo-quota.server"),
       ]);
 
-      const [output, catalog] = await Promise.all([
-        generateFoodPhotoOutput(
-          resolved.model as Parameters<typeof import("ai").generateText>[0]["model"],
-          decodeBase64(data.imageBase64),
-          data.mimeType,
-        ),
-        loadNutritionCatalog(user.id),
-      ]);
-
-      const items = resolvePhotoItemsNutrition(mapAnalyzedItems(output.items), catalog);
-      if (resolved.usesAppKey) {
-        const { claimServerKeyPhotoQuota } = await import("@/lib/food-photo-quota.server");
-        await claimServerKeyPhotoQuota(user.id);
+      // Claimed before the model call, so parallel requests can't spend the app key past the limit.
+      if (usesAppKey) await quota.claimServerKeyPhotoQuota(user.id);
+      try {
+        const [output, catalog] = await Promise.all([
+          generateFoodPhotoOutput(
+            resolved.model as Parameters<typeof import("ai").generateText>[0]["model"],
+            resolved.isGroq,
+            decodeBase64(data.imageBase64),
+            data.mimeType,
+          ),
+          loadNutritionCatalog(user.id),
+        ]);
+        return { items: resolvePhotoItemsNutrition(mapAnalyzedItems(output.items), catalog) };
+      } catch (error) {
+        if (usesAppKey) await quota.releaseServerKeyPhotoQuota(user.id);
+        throw error;
       }
-      return { items };
     } catch (error) {
       if (error instanceof FoodPhotoError) throw error;
       const rateLimited = toFoodPhotoRateLimitError(error);
@@ -201,6 +232,8 @@ export const analyzeFoodPhoto = createServerFn({ method: "POST" })
         throw new FoodPhotoError("ANALYSIS_FAILED", FOOD_PHOTO_TIMEOUT_MESSAGE, { cause: error });
       }
       logServerError(error);
+      const providerError = toProviderFailureError(error, usesAppKey);
+      if (providerError) throw providerError;
       throw new FoodPhotoError(
         "ANALYSIS_FAILED",
         "Die Analyse ist fehlgeschlagen. Bitte erneut versuchen.",

@@ -32,7 +32,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { GeminiApiKeyCard } from "@/components/GeminiApiKeyCard";
+import { AiApiKeyCard } from "@/components/AiApiKeyCard";
 import { ShortcutWebhookCard } from "@/components/ShortcutWebhookCard";
 import { StravaConnectCard } from "@/components/StravaConnectCard";
 import { AccountDataCard } from "@/components/AccountDataCard";
@@ -161,7 +161,7 @@ function ProfilePage() {
         <>
           <StravaConnectCard />
           <ShortcutWebhookCard />
-          <GeminiApiKeyCard />
+          <AiApiKeyCard />
         </>
       )}
       <LanguageSwitcher variant="card" />

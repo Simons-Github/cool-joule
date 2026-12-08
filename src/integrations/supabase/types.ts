@@ -213,18 +213,21 @@ export type Database = {
         Row: {
           ciphertext: string;
           key_suffix: string;
+          provider: string;
           updated_at: string;
           user_id: string;
         };
         Insert: {
           ciphertext: string;
           key_suffix: string;
+          provider?: string;
           updated_at?: string;
           user_id: string;
         };
         Update: {
           ciphertext?: string;
           key_suffix?: string;
+          provider?: string;
           updated_at?: string;
           user_id?: string;
         };
@@ -343,6 +346,10 @@ export type Database = {
       claim_food_photo_server_usage: {
         Args: { p_user_id: string };
         Returns: string | null;
+      };
+      release_food_photo_server_usage: {
+        Args: { p_user_id: string };
+        Returns: undefined;
       };
       claim_server_rate_limit: {
         Args: {
