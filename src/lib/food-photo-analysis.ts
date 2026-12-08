@@ -6,6 +6,9 @@ export const FOOD_PHOTO_MODEL = "google/gemini-3.5-flash-lite";
 /** Same model when calling Google Generative AI directly with GEMINI_API_KEY. */
 export const FOOD_PHOTO_GOOGLE_MODEL = "gemini-3.5-flash-lite";
 
+/** Only Groq model with image input at the moment; Groq lists it as preview. */
+export const FOOD_PHOTO_GROQ_MODEL = "qwen/qwen3.8-27b";
+
 export const ALLOWED_IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export type AllowedImageMimeType = (typeof ALLOWED_IMAGE_MIME_TYPES)[number];
 
@@ -98,6 +101,25 @@ Regeln:
 - Nährwerte pro 100 g nur grob als Fallback (kcal, Protein, Kohlenhydrate, Fett) — lieber weglassen als raten, wenn unsicher.
 - Erfinde nichts: wenn kein Essen erkennbar oder das Bild unklar ist, gib items als leeres Array zurück.
 - confidence: high bei klar erkennbarem Gericht, medium bei Schätzung, low bei unsicherer Erkennung.`;
+
+/** Groq documents image input with JSON object mode only, so the shape goes into the prompt. */
+export const FOOD_PHOTO_JSON_INSTRUCTION = `Antworte ausschließlich mit einem JSON-Objekt dieser Form:
+{"items":[{"name":"Reis, gekocht","estimatedGrams":180,"kcal100":130,"protein100":2.7,"carbs100":28,"fat100":0.3,"confidence":"high"}]}
+Unbekannte Felder weglassen, nicht auf null setzen.`;
+
+export type FoodPhotoProviderFailure = "invalid_key" | "busy" | "exhausted";
+
+/** Reads key and rate-limit problems from an AI SDK API error. */
+export function classifyProviderError(error: unknown): FoodPhotoProviderFailure | null {
+  if (!error || typeof error !== "object" || !("statusCode" in error)) return null;
+  if (error.statusCode === 401 || error.statusCode === 403) return "invalid_key";
+  if (error.statusCode !== 429) return null;
+
+  const message = error instanceof Error ? error.message : "";
+  const headers = (error as { responseHeaders?: Record<string, string> }).responseHeaders;
+  const retryAfterSeconds = Number(headers?.["retry-after"] ?? 0);
+  return /per day|\((RPD|TPD)\)/i.test(message) || retryAfterSeconds > 120 ? "exhausted" : "busy";
+}
 
 export function isAllowedImageMimeType(value: string): value is AllowedImageMimeType {
   return (ALLOWED_IMAGE_MIME_TYPES as readonly string[]).includes(value);

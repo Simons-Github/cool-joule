@@ -3,6 +3,7 @@ import {
   hasFoodPhotoGatewayAuth,
   isFoodPhotoAppKeyAllowed,
   parseAllowlist,
+  resolveSharedFoodPhotoKey,
 } from "./food-photo-allowlist";
 
 const USER = { id: "11111111-1111-1111-1111-111111111111", email: "owner@example.com" };
@@ -59,5 +60,26 @@ describe("hasFoodPhotoGatewayAuth", () => {
     expect(hasFoodPhotoGatewayAuth({ FOOD_PHOTO_USE_AI_GATEWAY: "1" })).toBe(true);
     expect(hasFoodPhotoGatewayAuth({ FOOD_PHOTO_USE_AI_GATEWAY: "yes" })).toBe(true);
     expect(hasFoodPhotoGatewayAuth({ FOOD_PHOTO_USE_AI_GATEWAY: "false" })).toBe(false);
+  });
+});
+
+describe("resolveSharedFoodPhotoKey", () => {
+  const user = { id: "user-1", email: "someone@example.com" };
+
+  it("opens the Groq key to every signed-in user", () => {
+    expect(resolveSharedFoodPhotoKey(user, { GROQ_API_KEY: " groq-key " })).toEqual({
+      provider: "groq",
+      apiKey: "groq-key",
+    });
+  });
+
+  it("keeps the Gemini key limited to the allowlist", () => {
+    expect(resolveSharedFoodPhotoKey(user, { GEMINI_API_KEY: "g" })).toBeNull();
+    expect(
+      resolveSharedFoodPhotoKey(user, {
+        GEMINI_API_KEY: "g",
+        FOOD_PHOTO_APP_KEY_USER_IDS: "user-1",
+      }),
+    ).toEqual({ provider: "gemini", apiKey: "g" });
   });
 });

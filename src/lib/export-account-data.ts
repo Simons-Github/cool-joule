@@ -1,14 +1,14 @@
 import { supabase } from "@/integrations/supabase/client";
-import { getGeminiKeyStatus } from "@/lib/user-gemini-key";
+import { getAiKeyStatus } from "@/lib/user-ai-key";
 import { getShortcutTokenStatus } from "@/lib/shortcut-connect";
 import { todayISO } from "@/lib/nutrition";
-import type { GeminiKeyStatus } from "@/lib/gemini-api-key";
+import type { AiKeyStatus } from "@/lib/ai-api-key";
 import type { ShortcutTokenStatus } from "@/lib/shortcut";
 
 export type AccountExportPayload = {
   exportedAt: string;
   email: string | null;
-  geminiKey: GeminiKeyStatus;
+  aiKey: AiKeyStatus;
   shortcut: Pick<ShortcutTokenStatus, "configured" | "suffix">;
   profile: unknown;
   food_logs: unknown[];
@@ -49,11 +49,11 @@ export async function collectAccountExport(
     profile.error || foodLogs.error || weightLogs.error || customFoods.error || exerciseLogs.error;
   if (firstError) throw firstError;
 
-  let geminiKey: GeminiKeyStatus = { configured: false, suffix: null };
+  let aiKey: AiKeyStatus = { configured: false, suffix: null, provider: null };
   try {
-    geminiKey = await getGeminiKeyStatus();
+    aiKey = await getAiKeyStatus();
   } catch {
-    geminiKey = { configured: false, suffix: null };
+    aiKey = { configured: false, suffix: null, provider: null };
   }
 
   let shortcut: Pick<ShortcutTokenStatus, "configured" | "suffix"> = {
@@ -70,7 +70,7 @@ export async function collectAccountExport(
   return {
     exportedAt: new Date().toISOString(),
     email,
-    geminiKey,
+    aiKey,
     shortcut,
     profile: profile.data,
     food_logs: foodLogs.data ?? [],
