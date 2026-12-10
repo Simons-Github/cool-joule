@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { rememberHubState } from "@/lib/hub-pending";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -18,7 +19,7 @@ function readStoredUser() {
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
     // getSession() liest die Session lokal und erneuert das Token bei Bedarf. Anders als
     // getUser() ist es nicht von einem erfolgreichen Netzwerkaufruf abhängig. Beim Start
     // der iPhone-Home-Screen-App ist das Netz oft noch nicht bereit (Safari meldet dann
@@ -32,6 +33,8 @@ export const Route = createFileRoute("/_authenticated")({
 
     const stored = readStoredUser();
     if (stored) return { user: stored };
+    // Hub-Verknüpfung nicht verlieren, wenn erst angemeldet werden muss
+    rememberHubState(location.pathname, (location.search as { state?: unknown }).state);
     throw redirect({ to: "/auth" });
   },
   component: () => <Outlet />,

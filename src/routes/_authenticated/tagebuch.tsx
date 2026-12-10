@@ -35,6 +35,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { APP_NAME } from "@/lib/app-config";
+import { insertFoodLogs } from "@/lib/food-log-insert";
 
 const EMPTY_STATE_IMAGE: Record<MealType, string> = {
   breakfast: "/mascot_breakfast.png",
@@ -134,7 +135,7 @@ function DiaryPage() {
 
   const restore = useMutation({
     mutationFn: async (row: FoodLogRow) => {
-      const { error } = await supabase.from("food_logs").insert({
+      await insertFoodLogs({
         id: row.id,
         user_id: row.user_id,
         date: row.date,
@@ -147,7 +148,6 @@ function DiaryPage() {
         carbs: row.carbs,
         fat: row.fat,
       });
-      if (error) throw error;
     },
     onSuccess: () => {
       toast.success(t("diary.restored"));
@@ -187,8 +187,7 @@ function DiaryPage() {
         throw new Error(t("diary.nothingToCopy"));
       }
       const inserts = toCopiedInserts(source, date);
-      const { error } = await supabase.from("food_logs").insert(inserts);
-      if (error) throw error;
+      await insertFoodLogs(inserts);
     },
     onSuccess: () => {
       toast.success(t("diary.copied"));

@@ -13,11 +13,14 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedFortschrittRouteImport } from './routes/_authenticated/fortschritt'
+import { Route as AuthenticatedHubVerbindenRouteImport } from './routes/_authenticated/hub-verbinden'
 import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
 import { Route as AuthenticatedTagebuchRouteImport } from './routes/_authenticated/tagebuch'
 import { Route as StravaCallbackRouteImport } from './routes/strava/callback'
+import { Route as ApiHubManifestRouteImport } from './routes/api/hub/manifest'
 import { Route as ApiShortcutsExerciseRouteImport } from './routes/api/shortcuts/exercise'
 import { Route as ApiStravaWebhookRouteImport } from './routes/api/strava/webhook'
+import { Route as ApiHubActionsActionRouteImport } from './routes/api/hub/actions/$action'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -39,6 +42,12 @@ const AuthenticatedFortschrittRoute =
     path: '/fortschritt',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedHubVerbindenRoute =
+  AuthenticatedHubVerbindenRouteImport.update({
+    id: '/hub-verbinden',
+    path: '/hub-verbinden',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedProfilRoute = AuthenticatedProfilRouteImport.update({
   id: '/profil',
   path: '/profil',
@@ -54,6 +63,11 @@ const StravaCallbackRoute = StravaCallbackRouteImport.update({
   path: '/strava/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiHubManifestRoute = ApiHubManifestRouteImport.update({
+  id: '/api/hub/manifest',
+  path: '/api/hub/manifest',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiShortcutsExerciseRoute = ApiShortcutsExerciseRouteImport.update({
   id: '/api/shortcuts/exercise',
   path: '/api/shortcuts/exercise',
@@ -64,26 +78,37 @@ const ApiStravaWebhookRoute = ApiStravaWebhookRouteImport.update({
   path: '/api/strava/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiHubActionsActionRoute = ApiHubActionsActionRouteImport.update({
+  id: '/api/hub/actions/$action',
+  path: '/api/hub/actions/$action',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/fortschritt': typeof AuthenticatedFortschrittRoute
+  '/hub-verbinden': typeof AuthenticatedHubVerbindenRoute
   '/profil': typeof AuthenticatedProfilRoute
   '/tagebuch': typeof AuthenticatedTagebuchRoute
   '/strava/callback': typeof StravaCallbackRoute
+  '/api/hub/manifest': typeof ApiHubManifestRoute
   '/api/shortcuts/exercise': typeof ApiShortcutsExerciseRoute
   '/api/strava/webhook': typeof ApiStravaWebhookRoute
+  '/api/hub/actions/$action': typeof ApiHubActionsActionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/fortschritt': typeof AuthenticatedFortschrittRoute
+  '/hub-verbinden': typeof AuthenticatedHubVerbindenRoute
   '/profil': typeof AuthenticatedProfilRoute
   '/tagebuch': typeof AuthenticatedTagebuchRoute
   '/strava/callback': typeof StravaCallbackRoute
+  '/api/hub/manifest': typeof ApiHubManifestRoute
   '/api/shortcuts/exercise': typeof ApiShortcutsExerciseRoute
   '/api/strava/webhook': typeof ApiStravaWebhookRoute
+  '/api/hub/actions/$action': typeof ApiHubActionsActionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -91,11 +116,14 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/fortschritt': typeof AuthenticatedFortschrittRoute
+  '/_authenticated/hub-verbinden': typeof AuthenticatedHubVerbindenRoute
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
   '/_authenticated/tagebuch': typeof AuthenticatedTagebuchRoute
   '/strava/callback': typeof StravaCallbackRoute
+  '/api/hub/manifest': typeof ApiHubManifestRoute
   '/api/shortcuts/exercise': typeof ApiShortcutsExerciseRoute
   '/api/strava/webhook': typeof ApiStravaWebhookRoute
+  '/api/hub/actions/$action': typeof ApiHubActionsActionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -103,32 +131,41 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/fortschritt'
+    | '/hub-verbinden'
     | '/profil'
     | '/tagebuch'
     | '/strava/callback'
+    | '/api/hub/manifest'
     | '/api/shortcuts/exercise'
     | '/api/strava/webhook'
+    | '/api/hub/actions/$action'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/fortschritt'
+    | '/hub-verbinden'
     | '/profil'
     | '/tagebuch'
     | '/strava/callback'
+    | '/api/hub/manifest'
     | '/api/shortcuts/exercise'
     | '/api/strava/webhook'
+    | '/api/hub/actions/$action'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/fortschritt'
+    | '/_authenticated/hub-verbinden'
     | '/_authenticated/profil'
     | '/_authenticated/tagebuch'
     | '/strava/callback'
+    | '/api/hub/manifest'
     | '/api/shortcuts/exercise'
     | '/api/strava/webhook'
+    | '/api/hub/actions/$action'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -136,8 +173,10 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   StravaCallbackRoute: typeof StravaCallbackRoute
+  ApiHubManifestRoute: typeof ApiHubManifestRoute
   ApiShortcutsExerciseRoute: typeof ApiShortcutsExerciseRoute
   ApiStravaWebhookRoute: typeof ApiStravaWebhookRoute
+  ApiHubActionsActionRoute: typeof ApiHubActionsActionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -170,6 +209,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFortschrittRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/hub-verbinden': {
+      id: '/_authenticated/hub-verbinden'
+      path: '/hub-verbinden'
+      fullPath: '/hub-verbinden'
+      preLoaderRoute: typeof AuthenticatedHubVerbindenRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/profil': {
       id: '/_authenticated/profil'
       path: '/profil'
@@ -191,6 +237,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StravaCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/hub/manifest': {
+      id: '/api/hub/manifest'
+      path: '/api/hub/manifest'
+      fullPath: '/api/hub/manifest'
+      preLoaderRoute: typeof ApiHubManifestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/shortcuts/exercise': {
       id: '/api/shortcuts/exercise'
       path: '/api/shortcuts/exercise'
@@ -205,17 +258,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiStravaWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/hub/actions/$action': {
+      id: '/api/hub/actions/$action'
+      path: '/api/hub/actions/$action'
+      fullPath: '/api/hub/actions/$action'
+      preLoaderRoute: typeof ApiHubActionsActionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedFortschrittRoute: typeof AuthenticatedFortschrittRoute
+  AuthenticatedHubVerbindenRoute: typeof AuthenticatedHubVerbindenRoute
   AuthenticatedProfilRoute: typeof AuthenticatedProfilRoute
   AuthenticatedTagebuchRoute: typeof AuthenticatedTagebuchRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFortschrittRoute: AuthenticatedFortschrittRoute,
+  AuthenticatedHubVerbindenRoute: AuthenticatedHubVerbindenRoute,
   AuthenticatedProfilRoute: AuthenticatedProfilRoute,
   AuthenticatedTagebuchRoute: AuthenticatedTagebuchRoute,
 }
@@ -228,8 +290,10 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   StravaCallbackRoute: StravaCallbackRoute,
+  ApiHubManifestRoute: ApiHubManifestRoute,
   ApiShortcutsExerciseRoute: ApiShortcutsExerciseRoute,
   ApiStravaWebhookRoute: ApiStravaWebhookRoute,
+  ApiHubActionsActionRoute: ApiHubActionsActionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

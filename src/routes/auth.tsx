@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import type { Provider } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,12 +14,26 @@ import { translate } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/react";
 import { getDemoStartErrorMessage } from "@/lib/demo-mode";
 import { seedDemoAccount } from "@/lib/demo-seed";
+import { takeHubState } from "@/lib/hub-pending";
 import {
   PASSWORD_MIN_LENGTH,
   passwordRequirementsHint,
   mapAuthErrorMessage,
   validatePassword,
 } from "@/lib/password";
+
+type Navigate = ReturnType<typeof useNavigate>;
+
+/** Kennung des Berger-Labs-Anbieters in Supabase (Auth > Providers > Custom), leer = Button aus */
+const BERGER_LABS_PROVIDER =
+  (import.meta.env["VITE_BERGER_LABS_PROVIDER"] as string | undefined)?.trim() || "";
+
+/** Nach dem Login zurück zur Hub-Verknüpfung, falls sie den Umweg ausgelöst hat */
+function goAfterLogin(navigate: Navigate) {
+  const state = takeHubState();
+  if (state) void navigate({ to: "/hub-verbinden", search: { state }, replace: true });
+  else void navigate({ to: "/tagebuch", replace: true });
+}
 
 export const Route = createFileRoute("/auth")({
   head: ({ match }) => {
@@ -65,7 +80,7 @@ function AuthPage() {
       if (session && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
         // Defer: navigating into /tagebuch runs getUser() and would deadlock supabase-js.
         setTimeout(() => {
-          void navigate({ to: "/tagebuch", replace: true });
+          goAfterLogin(navigate);
         }, 0);
       }
     });
@@ -82,7 +97,7 @@ function AuthPage() {
       toast.error(mapAuthErrorMessage(error, lang));
       return;
     }
-    navigate({ to: "/tagebuch", replace: true });
+    goAfterLogin(navigate);
   }
 
   async function signUp(e: React.FormEvent) {
@@ -107,7 +122,7 @@ function AuthPage() {
       toast.success(t("auth.confirmEmail"));
       return;
     }
-    navigate({ to: "/tagebuch", replace: true });
+    goAfterLogin(navigate);
   }
 
   async function sendReset(e: React.FormEvent) {
@@ -147,7 +162,7 @@ function AuthPage() {
     setRecovery(false);
     setNewPassword("");
     toast.success(t("auth.passwordUpdated"));
-    navigate({ to: "/tagebuch", replace: true });
+    goAfterLogin(navigate);
   }
 
   async function startDemo() {
@@ -166,11 +181,23 @@ function AuthPage() {
         // The empty account is still usable; the onboarding dialog takes over.
         toast.error(t("auth.demoSeedFailed"));
       }
-      navigate({ to: "/tagebuch", replace: true });
+      goAfterLogin(navigate);
     } finally {
       seedingDemoRef.current = false;
       setLoading(false);
     }
+  }
+
+  // „Login via Berger Labs“: eigener OIDC-Anbieter in Supabase (z. B. „custom:berger-labs“), nur wenn eingerichtet
+  async function bergerLabs() {
+    if (!BERGER_LABS_PROVIDER) return;
+    setLoading(true);
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: BERGER_LABS_PROVIDER as Provider,
+      options: { redirectTo: `${window.location.origin}/auth` },
+    });
+    setLoading(false);
+    if (error) toast.error(error.message || t("auth.bergerLabsFailed"));
   }
 
   async function google() {
@@ -412,6 +439,16 @@ function AuthPage() {
                 </svg>
                 {t("auth.google")}
               </button>
+
+              {BERGER_LABS_PROVIDER && (
+                <button
+                  onClick={bergerLabs}
+                  disabled={loading}
+                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-slate-100 transition-colors hover:bg-rose-50 disabled:opacity-60"
+                >
+                  {t("auth.bergerLabs")}
+                </button>
+              )}
 
               <div className="mt-5 rounded-2xl bg-lime p-4 text-center">
                 <p className="text-sm font-medium text-slate-700">{t("auth.demoTitle")}</p>

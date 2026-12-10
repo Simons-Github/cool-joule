@@ -26,6 +26,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { CalorieGlass } from "@/components/fx/JuiceGlass";
+import { insertFoodLogs } from "@/lib/food-log-insert";
 
 type CustomFoodRow = Database["public"]["Tables"]["custom_foods"]["Row"];
 
@@ -191,7 +192,7 @@ export function FoodSearchModal({
   const addLog = useMutation({
     mutationFn: async () => {
       if (!selected || !preview) return;
-      const { error } = await supabase.from("food_logs").insert({
+      await insertFoodLogs({
         user_id: userId,
         date,
         meal_type: mealType,
@@ -200,7 +201,6 @@ export function FoodSearchModal({
         serving_size_g: Number(grams),
         ...preview,
       });
-      if (error) throw error;
     },
     onSuccess: () => {
       toast.success(t("toast.addedToDiary"));
@@ -240,7 +240,7 @@ export function FoodSearchModal({
       if (!Number.isFinite(calories) || calories < 0) {
         throw new Error(t("fs.toast.invalidKcal"));
       }
-      const { error } = await supabase.from("food_logs").insert({
+      await insertFoodLogs({
         user_id: userId,
         date,
         meal_type: mealType,
@@ -252,7 +252,6 @@ export function FoodSearchModal({
         carbs: Number(quick.c) || 0,
         fat: Number(quick.f) || 0,
       });
-      if (error) throw error;
     },
     onSuccess: () => {
       toast.success(t("toast.addedToDiary"));

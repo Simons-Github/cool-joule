@@ -388,6 +388,8 @@ export const en = {
   "auth.createAccount": "Create account",
   "auth.or": "or",
   "auth.google": "Continue with Google",
+  "auth.bergerLabs": "Log in with Berger Labs",
+  "auth.bergerLabsFailed": "Berger Labs sign-in failed",
   "auth.demoTitle": "Want a look around first?",
   "auth.demoText": "No sign-up needed, with sample data. Demo accounts are deleted regularly.",
   "auth.demoButton": "Try the demo",
@@ -399,4 +401,16 @@ export const en = {
   "landing.headline2": "Keep it simple.",
   "landing.subline": "Keep an eye on your nutrition and macros.",
   "landing.cta": "Start for free",
+  "hub.meta.title": "Connect to Berger Labs Hub — {app}",
+  "hub.title": "Connect to Berger Labs Hub",
+  "hub.incomplete": "This link is incomplete. Start the connection again in the hub.",
+  "hub.demo": "Demo mode can't be connected. Create your own account for that.",
+  "hub.intro":
+    "The hub wants to connect to your account ({email}). Cool Joule will then report to it:",
+  "hub.permission.meals": "New diary entries (day, meal, food, calories and macros)",
+  "hub.permission.weight": "Log your weight for a day when a connection in the hub triggers it",
+  "hub.rulesHint":
+    "You choose in the hub what happens with them. You can disconnect in the hub at any time.",
+  "hub.connect": "Connect",
+  "hub.error": "The connection couldn't be made.",
 } as const satisfies Record<keyof typeof de, string>;

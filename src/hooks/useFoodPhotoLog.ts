@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useT } from "@/lib/i18n/react";
-import { supabase } from "@/integrations/supabase/client";
+import { insertFoodLogs } from "@/lib/food-log-insert";
 import { scaleMacros, type PhotoDraft } from "@/lib/food-photo-analysis";
 import type { MealType } from "@/lib/nutrition";
 
@@ -38,8 +38,7 @@ export function useFoodPhotoLog({
       if (rows.length === 0) {
         throw new Error(t("photo.log.selectOne"));
       }
-      const { error } = await supabase.from("food_logs").insert(rows);
-      if (error) throw error;
+      await insertFoodLogs(rows);
     },
     onSuccess: () => {
       toast.success(t("toast.addedToDiary"));

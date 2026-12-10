@@ -388,6 +388,8 @@ export const de = {
   "auth.createAccount": "Konto erstellen",
   "auth.or": "oder",
   "auth.google": "Mit Google fortfahren",
+  "auth.bergerLabs": "Login via Berger Labs",
+  "auth.bergerLabsFailed": "Anmeldung über Berger Labs fehlgeschlagen",
   "auth.demoTitle": "Erst mal reinschauen?",
   "auth.demoText": "Ohne Anmeldung, mit Beispieldaten. Demo-Konten werden regelmäßig gelöscht.",
   "auth.demoButton": "Demo ausprobieren",
@@ -400,4 +402,19 @@ export const de = {
   "landing.headline2": "Ganz einfach.",
   "landing.subline": "Behalte deine Ernährung und Makros im Blick.",
   "landing.cta": "Kostenlos starten",
+  "hub.meta.title": "Mit Berger Labs Hub verbinden — {app}",
+  "hub.title": "Mit Berger Labs Hub verbinden",
+  "hub.incomplete":
+    "Dieser Link ist unvollständig. Starte die Verbindung bitte noch einmal im Hub.",
+  "hub.demo": "Im Demo-Modus ist keine Verbindung möglich. Erstelle dafür ein eigenes Konto.",
+  "hub.intro":
+    "Der Hub möchte sich mit deinem Konto ({email}) verbinden. Danach meldet Cool Joule ihm:",
+  "hub.permission.meals":
+    "Neue Einträge im Ernährungstagebuch (Tag, Mahlzeit, Lebensmittel, Kalorien und Makros)",
+  "hub.permission.weight":
+    "Dein Gewicht für einen Tag eintragen, wenn eine Verbindung im Hub das auslöst",
+  "hub.rulesHint":
+    "Was der Hub damit macht, legst du dort fest. Du kannst die Verbindung im Hub jederzeit trennen.",
+  "hub.connect": "Verbinden",
+  "hub.error": "Die Verbindung konnte nicht hergestellt werden.",
 } as const satisfies Record<string, string>;
